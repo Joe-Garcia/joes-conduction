@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .p{fill:#F4EDE1}.r{stroke:#AD7D2F}.j{fill:#1B2233}
+    @media (prefers-color-scheme:dark){.p{fill:#0C1B33}.r{stroke:#B08A45}.j{fill:#E8E0D4}}
+  </style>
+  <rect class="p" width="32" height="32" rx="7"/>
+  <path class="r" d="M9.5 0v32M12 0v32" stroke-width="1.2"/>
+  <text class="j" x="21" y="23.5" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="20">J</text>
+</svg>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joe-garcia.github.io/joes-conduction/sitemap.xml

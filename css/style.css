@@ -1,0 +1,908 @@
+/* ==========================================================================
+   Joe's Conduction — Morning Pages
+   A notebook page set like a literary magazine.
+   Signature: the margin. A double ochre rule — the margin line of a
+   composition notebook — runs through every page. Dates, numbers and notes
+   live to its left; the writing lives to its right. At the end of every
+   piece the thread ties off in a small knot beside the sign-off.
+   System: mono = the record (dates, numbers, formats);
+           italic serif = the hand (kicker, glosses, sign-off).
+   ========================================================================== */
+
+/* ---------- Metric-matched fallback for Newsreader ----------
+   If the web font fails, Georgia (or Times) stands in with Newsreader's exact
+   vertical metrics (ascent .74em, descent .26em), so the baseline lands in the
+   same place and the ruled lines still sit just under the writing.
+   Overrides are scaled by size-adjust, hence ascent = .74 / size-adjust. */
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia"), local("Times New Roman"), local("Noto Serif"), local("DejaVu Serif");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 92%;
+  ascent-override: 80.43%;
+  descent-override: 28.26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Noto Serif Italic");
+  font-style: italic;
+  font-weight: 400;
+  size-adjust: 83.2%;
+  ascent-override: 88.94%;
+  descent-override: 31.25%;
+  line-gap-override: 0%;
+}
+
+/* ---------- Tokens: day (paper & ink) ---------- */
+:root {
+  color-scheme: light;
+
+  --paper: #F4EDE1;
+  --ink: #1B2233;
+  --ink-2: #4B4E57;
+  --ink-3: #645E52;
+  --accent: #7C5110;          /* ochre ink: text-level accent (5.9:1 on paper, 5.3:1 on the darkest grain) */
+  --thread: #AD7D2F;          /* ochre thread: the margin rule, knot, link underlines (3.1:1) */
+  --hair: rgba(27, 34, 51, .16);
+  --ruling: rgba(27, 34, 51, .15);
+  --select: rgba(173, 125, 47, .28);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.08'/%3E%3C/svg%3E");
+
+  /* night values (midnight & gold), defined once and mapped below */
+  --night-paper: #0C1B33;
+  --night-ink: #E8E0D4;
+  --night-ink-2: #BDB5A8;
+  --night-ink-3: #A09A8E;
+  --night-accent: #D4A853;
+  --night-thread: #B08A45;
+  --night-hair: rgba(232, 224, 212, .16);
+  --night-ruling: rgba(232, 224, 212, .12);
+  --night-select: rgba(212, 168, 83, .3);
+  --night-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .88 0 0 0 0 .83 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.045'/%3E%3C/svg%3E");
+
+  /* type */
+  --f-serif: "Newsreader", "Newsreader Fallback", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-mono: .8125rem;
+  --fs-micro: .75rem;
+  --fs-body: clamp(1.125rem, 1.05rem + .32vw, 1.25rem);
+  --fs-lede: clamp(1.3125rem, 1.15rem + .7vw, 1.625rem);
+  --fs-h3: clamp(1.5rem, 1.3rem + .9vw, 2.125rem);
+  --fs-h2: clamp(2.375rem, 1.6rem + 3.2vw, 4.25rem);
+  --fs-title: clamp(2.625rem, 1.6rem + 4.4vw, 5.25rem);
+  --fs-hero: clamp(3.375rem, 1.3rem + 8.4vw, 7.25rem);
+  --lh-body: 1.7;
+  --measure: 40rem;
+
+  /* page geometry — mobile first: a narrow margin rule at the left edge */
+  --sheet-max: 80rem;
+  --rule-x: 14px;
+  --rule-gap: 12px;
+  --margin-w: 0px;
+  --pad-l: calc(var(--rule-x) + 4px + var(--rule-gap));
+  --pad-r: 18px;
+  --col-start: 0px;
+  --rule-off: calc(var(--rule-gap) + 2px);   /* text edge -> centre of the rule */
+  --space-sec: clamp(4.5rem, 2.5rem + 7vw, 9.5rem);
+}
+
+/* ---------- Tokens: night (midnight & gold) ----------
+   Two selectors (system preference, manual choice) map to the same --night-*
+   values, so the night palette is defined in exactly one place. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: var(--night-paper);   --ink: var(--night-ink);
+    --ink-2: var(--night-ink-2);   --ink-3: var(--night-ink-3);
+    --accent: var(--night-accent); --thread: var(--night-thread);
+    --hair: var(--night-hair);     --ruling: var(--night-ruling);
+    --select: var(--night-select);
+    --grain: var(--night-grain);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--night-paper);   --ink: var(--night-ink);
+  --ink-2: var(--night-ink-2);   --ink-3: var(--night-ink-3);
+  --accent: var(--night-accent); --thread: var(--night-thread);
+  --hair: var(--night-hair);     --ruling: var(--night-ruling);
+  --select: var(--night-select);
+  --grain: var(--night-grain);
+}
+
+/* ---------- Geometry: the margin opens up on wider screens ---------- */
+@media (min-width: 760px) {
+  :root {
+    --gutter: 2rem;
+    --margin-w: 9.5rem;
+    --rule-gap: 2.5rem;
+    --pad-l: var(--gutter);
+    --pad-r: var(--gutter);
+    --col-start: calc(var(--margin-w) + var(--rule-gap));
+    --rule-x: calc(var(--gutter) + var(--margin-w) + var(--rule-gap) / 2 - 2px);
+    --rule-off: calc(var(--rule-gap) / 2);
+  }
+}
+@media (min-width: 1100px) {
+  :root {
+    --gutter: 3rem;
+    --margin-w: 12rem;
+    --rule-gap: 3.5rem;
+  }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: var(--grain);
+  color: var(--ink);
+  font-family: var(--f-serif);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;     /* a long URL or word breaks rather than running off the page */
+  overflow-x: clip;
+}
+::selection { background: var(--select); }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4 { font-weight: 400; margin: 0; }
+p { margin: 0; }
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--thread);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+a:hover { color: var(--accent); text-decoration-thickness: 2px; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+cite { font-style: italic; }
+
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 1rem; top: -6rem; z-index: 50;
+  padding: .8rem 1.1rem;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--f-mono); font-size: .875rem;
+  text-decoration: none;
+}
+.skip:focus { top: 1rem; }
+
+/* ---------- The sheet & its margin rule (the signature) ---------- */
+.sheet {
+  position: relative;
+  max-width: var(--sheet-max);
+  margin-inline: auto;
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+  min-height: 100vh;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--rule-x);
+  width: 4px;
+  border-left: 1px solid var(--thread);
+  border-right: 1px solid var(--thread);
+  pointer-events: none;
+}
+/* full-bleed hairline that crosses the rule, like a ruled line on the page */
+.crossline { position: relative; }
+.crossline::before {
+  content: "";
+  position: absolute; top: 0; height: 1px;
+  left: calc(-1 * var(--pad-l));
+  right: calc(-1 * var(--pad-r));
+  background: var(--hair);
+}
+
+.col { margin-left: var(--col-start); max-width: var(--measure); }
+.col--wide { max-width: 50rem; }
+.col--full { max-width: none; }
+.rel { position: relative; }
+
+/* Marginal note: sits left of the rule on wide screens, above the text on phones */
+.mn {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--ink-3);
+  margin: 0 0 .9rem;
+}
+.mn--hand {           /* the hand: italic serif notes */
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+@media (min-width: 760px) {
+  .mn {
+    position: absolute;
+    top: .4rem;
+    right: calc(100% + var(--rule-gap));
+    width: var(--margin-w);
+    margin: 0;
+    text-align: right;
+  }
+}
+
+/* ---------- Masthead (running head) ---------- */
+.masthead {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-block: .75rem .25rem;
+}
+.masthead::after {
+  content: "";
+  position: absolute; bottom: 0; height: 1px;
+  left: calc(-1 * var(--pad-l)); right: calc(-1 * var(--pad-r));
+  background: var(--hair);
+}
+.wordmark {
+  display: inline-flex; align-items: center;
+  min-height: 44px;
+  font-size: 1.3125rem;
+  line-height: 1.1;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark em { font-style: italic; color: var(--accent); }
+.wordmark:hover { color: var(--ink); }
+.nav { order: 3; width: 100%; }
+.nav ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; gap: 0 1.35rem;
+}
+.nav a {                       /* chrome is set in the serif; mono is kept for the record */
+  display: inline-flex; align-items: baseline; gap: .35em;
+  min-height: 44px; padding-top: .7rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.nav a:hover, .nav a[aria-current="page"] { color: var(--accent); }
+.nav .fol { font-style: italic; color: var(--accent); }
+.theme-toggle {
+  order: 2;
+  appearance: none; -webkit-appearance: none;
+  width: 44px; height: 44px;
+  display: inline-grid; place-items: center;
+  padding: 0; margin-right: -6px;
+  background: none; border: 0; border-radius: 50%;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle:hover { color: var(--accent); }
+.theme-toggle:not(.is-ready) { visibility: hidden; }   /* theme.js reveals it; its space is always kept */
+
+@media (min-width: 760px) {
+  .masthead {
+    display: grid;
+    grid-template-columns: var(--margin-w) minmax(0, 1fr) auto;
+    column-gap: var(--rule-gap);
+    padding-block: 1.1rem;
+  }
+  .wordmark { font-size: 1.1875rem; white-space: normal; }
+  .nav { order: 0; width: auto; }
+  .nav a { padding-top: 0; align-items: center; }
+  .theme-toggle { order: 0; }
+}
+@media (min-width: 1100px) {
+  .wordmark { font-size: 1.375rem; white-space: nowrap; }
+  .nav ul { gap: 0 2.25rem; }
+  .nav a { font-size: 1.125rem; }
+}
+
+/* ---------- Ruled paper (only where the hand writes) ----------
+   One rule per line box, placed from the font's baseline:
+   baseline = line-height/2 + (ascent − descent)/2  →  for Newsreader (and the
+   metric-matched fallback above) (ascent − descent)/2 = .24em.
+   Each rule sits --gap under the baseline, whatever the font size, and the
+   pattern starts at the content box, so padding can never knock it off. */
+.ruled {
+  --lh: 1.75;
+  --metric: .24;
+  --gap: 1px;
+  --tail: 0em;
+  line-height: var(--lh);
+  padding-bottom: var(--tail);
+  background-image: linear-gradient(to bottom,
+    transparent calc(var(--lh) * 1em - 1px),
+    var(--ruling) calc(var(--lh) * 1em - 1px));
+  background-size: 100% calc(var(--lh) * 1em);
+  background-origin: content-box;
+  background-position: 0 calc((var(--metric) - var(--lh) / 2) * 1em + var(--gap) + 1px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tail)), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tail)), transparent);
+}
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(2.75rem, 1.25rem + 6vw, 7rem) 0; }
+.hero .col { max-width: none; }
+.hero__kicker { margin-bottom: .6rem; text-wrap: balance; }
+.hero__name {
+  font-size: var(--fs-hero);
+  line-height: .96;
+  letter-spacing: -.028em;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+.nw { white-space: nowrap; }
+.hero__tagline {
+  margin-top: clamp(1rem, .6rem + 1.4vw, 1.75rem);
+  font-style: italic;
+  font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.625rem);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--accent);
+}
+.hero__ruled {
+  --tail: 6.5em;                 /* the ruling runs on, fading, down toward About */
+  margin-top: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
+  margin-left: calc(-1 * var(--rule-off));
+  padding-left: var(--rule-off);
+  font-size: clamp(1.1875rem, 1.05rem + .55vw, 1.4375rem);
+  color: var(--ink);
+}
+.hero__line { max-width: 34rem; text-wrap: pretty; }
+@media (min-width: 760px) {
+  .hero__kicker { top: auto; bottom: calc(var(--fs-hero) * .2 - 1.15rem); font-size: 1.125rem; line-height: 1.35; }
+}
+@media (min-width: 1100px) {
+  .hero__kicker { font-size: 1.25rem; }
+  .hero__line { max-width: 35rem; }
+}
+
+/* ---------- Sections ---------- */
+.sec { padding-top: var(--space-sec); }
+.hero + .sec { padding-top: clamp(1.5rem, 1rem + 2vw, 3rem); }   /* the hero's ruling already carries the eye down */
+.sec__head { padding-top: 1.4rem; margin-bottom: clamp(2rem, 1.4rem + 2.4vw, 3.75rem); }
+.sec__head .mn { display: flex; align-items: baseline; gap: .75rem; }
+.folio {
+  font-family: var(--f-serif); font-style: italic;
+  text-transform: none; letter-spacing: 0;
+  font-size: 1.375rem; line-height: 1;
+  color: var(--accent);
+}
+.sec__title {
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: -.024em;
+  text-wrap: balance;
+}
+.sec__title em { font-style: italic; }
+@media (min-width: 760px) {
+  .sec__head .mn { display: block; top: 0; }
+  .sec__head .folio { display: block; font-size: 2.75rem; margin: -.1rem 0 .55rem; }
+  .sec__head .mn .lbl { display: block; }
+}
+
+/* ---------- About ---------- */
+.about p { margin-bottom: 1.15em; text-wrap: pretty; }
+.about .lede { font-size: var(--fs-lede); line-height: 1.5; margin-bottom: 1em; }
+.gloss { display: none; }
+@media (min-width: 760px) {
+  .gloss { display: block; top: .3em; }
+  .about .lede .gloss { top: .45em; }
+}
+.lead-to { font-style: italic; color: var(--ink-2); margin-top: 2.25rem; }
+/* his own line, lifted: the one pull quote on the page (repeated text, so hidden from screen readers) */
+.pull {
+  margin: 2.5rem 0 2.75rem;
+  max-width: 34rem;
+  font-style: italic;
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+  line-height: 1.24;
+  letter-spacing: -.012em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.pull p { margin: 0; }
+
+/* ---------- The sign-off (the knot) ---------- */
+/* The box starts on the centre of the margin rule. The thread leaves the rule
+   (a 1px background line), and is tied off on it with a small looped knot. */
+.signoff {
+  position: relative;
+  margin-top: 2.25rem;
+  margin-left: calc(-1 * var(--rule-off));
+  padding-top: 1.9rem;
+  padding-left: var(--rule-off);
+  font-style: italic;
+  background: linear-gradient(var(--thread), var(--thread)) no-repeat 0 0 / calc(var(--rule-off) + 4.5rem) 1px;
+}
+.signoff::before {               /* a little paper cleared around the knot */
+  content: "";
+  position: absolute;
+  top: -8px; left: -8px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.signoff::after {                /* the knot: a pen loop with a loose end, like the hand tying off */
+  content: "";
+  position: absolute;
+  top: -10px; left: -10px;
+  width: 20px; height: 20px;
+  background: var(--thread);
+  -webkit-mask: var(--knot) center / contain no-repeat;
+          mask: var(--knot) center / contain no-repeat;
+}
+:root {
+  --knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M20 10.5H12.5C10 10.5 7.6 9.4 7.2 7 6.8 4.6 8.4 3.2 10 3.2 11.8 3.2 12.9 4.8 12.2 7.2 11.6 9.4 9.6 11.6 9.4 13.6 9.2 15.6 10.8 16.8 12.8 16.4' fill='none' stroke='%23000' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.piece .signoff { margin-top: clamp(3rem, 2.5rem + 2vw, 4.25rem); }
+.signoff__thanks {
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.signoff__love {
+  margin-top: .55rem;
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.signoff__name {
+  display: block;
+  margin-top: .2rem;
+  font-style: normal;
+  font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------- Writings index ---------- */
+.writings .col { max-width: 46rem; }
+.writings .sec__head { margin-bottom: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); }
+.year { padding-top: .25rem; }
+.year + .year { margin-top: 2.5rem; }
+.year__n {
+  font-style: italic;
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
+  margin-bottom: 1rem;
+}
+.entry__yr { display: inline; }          /* phones: the date carries its year */
+@media (min-width: 760px) {
+  /* The year group spans the margin too: the year rides down the outer edge of
+     the margin (sticky, like a running head) while each entry's number and date
+     sit against the rule. */
+  .year {
+    display: grid;
+    grid-template-columns: var(--margin-w) minmax(0, 1fr);
+    column-gap: var(--rule-gap);
+    margin-left: calc(-1 * var(--col-start));
+    padding-top: 0;
+  }
+  .year + .year { margin-top: 0; }
+  .year__n {
+    grid-column: 1; grid-row: 1;
+    align-self: start;
+    position: sticky; top: 1.25rem;
+    padding-top: 1.2rem;
+    margin: 0;
+    font-size: 1.75rem;
+  }
+  .year > .index { grid-column: 2; grid-row: 1; min-width: 0; }
+  .entry__yr { display: none; }          /* the sticky year carries it */
+}
+@media (min-width: 1100px) {
+  .year__n { font-size: 2rem; padding-top: 1.05rem; }
+}
+.index { list-style: none; margin: 0; padding: 0; }
+.entry { position: relative; padding: 1.6rem 0 2.1rem; }
+.entry::before {
+  content: "";
+  position: absolute; top: 0; height: 1px;
+  left: calc(-1 * var(--rule-off)); right: 0;
+  background: var(--hair);
+}
+.entry:last-child::after {
+  content: "";
+  position: absolute; bottom: 0; height: 1px;
+  left: calc(-1 * var(--rule-off)); right: 0;
+  background: var(--hair);
+}
+.entry .mn { margin: 0 0 .3rem; }        /* phones: the record on its own line, then the format */
+.entry__no { white-space: nowrap; }
+.entry__date {
+  font-family: var(--f-serif); font-style: italic;
+  text-transform: none; letter-spacing: 0;
+  font-size: 1rem; color: var(--ink-2);
+  white-space: nowrap;
+}
+.entry__date::before { content: "· "; font-style: normal; color: var(--ink-3); }
+.entry__fmt {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  line-height: 1.5;
+  margin-bottom: .55rem;
+  font-variant-numeric: lining-nums;
+}
+.entry__title {
+  font-size: var(--fs-h3);
+  line-height: 1.12;
+  letter-spacing: -.014em;
+  text-wrap: balance;
+  margin-bottom: .6rem;
+}
+.entry--essay .entry__title { font-size: clamp(1.875rem, 1.35rem + 2vw, 2.875rem); line-height: 1.04; }
+.entry--journal .entry__title, .entry--reflection .entry__title { font-style: italic; }
+.entry__title a {
+  padding-block: .45em;              /* taller hit area (≥44px) without moving the type */
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color .3s ease, color .3s ease;
+}
+.entry__title a:hover { color: var(--ink); text-decoration-color: var(--thread); }
+.entry__title a:focus-visible { padding-block: 0; }   /* the ring hugs the title, clear of the label and dek */
+.entry__dek { font-style: italic; color: var(--ink-2); max-width: 36rem; margin-bottom: .9rem; }
+.entry__text { max-width: 38rem; margin-bottom: .6rem; }
+.entry__text + .entry__text { text-indent: 1.5em; }
+.entry .ruled { --tail: 1.75em; max-width: 38rem; margin-bottom: .5rem; }
+/* home: a flat list of the newest pieces (no year groups), so each date carries its year */
+.index--flat .entry__yr { display: inline; }
+
+.index__more { margin-top: 1.75rem; }
+.index__more a {
+  display: inline-flex; align-items: center; gap: .45em;
+  min-height: 44px;
+  font-style: italic;
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem);
+  color: var(--ink);
+}
+.index__more a span { font-style: normal; color: var(--accent); }
+
+/* the archive page (writings.html): the same index, every year */
+.archive { padding-top: clamp(2.75rem, 1.5rem + 5vw, 6.5rem); }
+
+@media (min-width: 760px) {
+  .entry .mn { top: 1.6rem; margin: 0; }
+  .entry__no { display: block; }
+  .entry__date { display: block; font-size: 1.1875rem; margin-top: .15rem; }
+  .entry__date::before { content: none; }
+}
+
+/* poem excerpt + poem page share line rules */
+.poem { font-size: clamp(1.1875rem, 1.06rem + .55vw, 1.4375rem); line-height: 1.6; }
+.stanza { margin: 0 0 1.6em; }
+.stanza:last-child { margin-bottom: 0; }
+.ln-wrap { display: block; position: relative; padding-left: 1.6em; text-indent: -1.6em; }
+/* Indented lines (2, 4, 8+ leading spaces) start 1.5em, 3em and 4.5em in. In a poem
+   that has any, every wrapped continuation turns over at 6em, deeper than the deepest
+   indent, so a wrap can never be mistaken for a line indented on purpose. */
+.poem:has(.in1, .in2, .in3) .ln-wrap { padding-left: 6em; text-indent: -6em; }
+.poem .ln-wrap.in1 { padding-left: 6em; text-indent: -4.5em; }
+.poem .ln-wrap.in2 { padding-left: 6em; text-indent: -3em; }
+.poem .ln-wrap.in3 { padding-left: 6em; text-indent: -1.5em; }
+/* Line numbers live in an attribute and are drawn in the margin, so they never
+   enter the poem's text (copy-paste, Reader view, feeds) or a screen reader. */
+.ln-wrap[data-ln]::after {
+  content: attr(data-ln);
+  content: attr(data-ln) / "";
+  display: none;
+  position: absolute; top: .45em;
+  right: calc(100% + var(--rule-gap));
+  font-family: var(--f-mono);
+  font-size: var(--fs-micro);
+  font-style: normal;
+  line-height: 1.5;
+  text-indent: 0;
+  color: var(--ink-3);
+  font-variant-numeric: lining-nums;
+}
+@media (min-width: 760px) { .ln-wrap[data-ln]::after { display: block; } }
+@media (max-width: 759.98px) { .poem { font-size: 1.0625rem; } }
+.entry .poem { font-size: 1.1875rem; margin-bottom: .5rem; }
+@media (max-width: 759.98px) { .entry .poem { font-size: 1.0625rem; } }
+.entry .poem .ellip { color: var(--ink-3); }
+
+/* ---------- Empty state: a blank ruled page ---------- */
+.blank { position: relative; }
+.blank .mn { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.1rem; line-height: 1.6; }
+.blank__date { display: inline-flex; align-items: baseline; gap: .5rem; }
+.blank__field {
+  display: inline-block;
+  width: 4.5rem; height: 1px;
+  background: var(--ink-3);
+  opacity: .55;
+}
+@media (min-width: 760px) {
+  .blank .mn { display: block; }
+  .blank__no, .blank__date { display: flex; justify-content: flex-end; }
+  .blank__date { margin-top: .35rem; }
+}
+.blank__page {
+  --tail: 7em;
+  font-style: italic;
+  font-size: clamp(1.1875rem, 1.06rem + .5vw, 1.375rem);
+  color: var(--ink);
+  padding-top: 0;                /* the rules are placed from the content box anyway */
+}
+.blank__page p + p { color: var(--ink-2); }
+
+/* ---------- Connect ---------- */
+.connect__note {
+  font-style: italic;
+  font-size: var(--fs-lede);
+  line-height: 1.5;
+  max-width: 36rem;
+  color: var(--ink);
+}
+.connect__links { margin: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem) 0 0; padding: 0; }
+.connect__links > div { position: relative; padding: 1.1rem 0 1.15rem; }
+.connect__links > div::before {
+  content: "";
+  position: absolute; top: 0; height: 1px;
+  left: calc(-1 * var(--rule-off)); right: 0;
+  background: var(--hair);
+}
+.connect__links dt { margin-bottom: .2rem; }
+.connect__links dd { margin: 0; }
+.connect__links a {
+  display: inline-flex; align-items: center; gap: .4em;
+  min-height: 44px;
+  font-size: clamp(1.625rem, 1.15rem + 2vw, 2.75rem);
+  letter-spacing: -.012em;
+  line-height: 1.15;
+  text-decoration-color: var(--thread);
+  overflow-wrap: anywhere;
+  font-variant-numeric: lining-nums;
+}
+.connect__links a svg { width: .62em; height: .62em; flex: none; color: var(--accent); }
+@media (min-width: 760px) {
+  .connect__links dt { top: 1.95rem; margin: 0; }
+}
+
+/* ---------- Footer ---------- */
+.foot { margin-top: var(--space-sec); padding: 1.6rem 0 5.5rem; }
+.foot .col {
+  max-width: none;
+  display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: baseline;
+  gap: .5rem 2rem;
+}
+.foot__mark { font-size: 1.125rem; line-height: 1.5; }
+.foot__mark em { color: var(--accent); }
+.foot__tag { display: block; font-style: italic; color: var(--ink-2); }
+.foot__meta {
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+.foot__meta a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; text-decoration: none; color: var(--ink-2); }
+.foot__meta a:hover { color: var(--accent); }
+
+/* ---------- Piece pages ---------- */
+.piece { padding-top: clamp(2.75rem, 1.5rem + 5vw, 6.5rem); }
+.piece__meta {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: .2rem .9rem;
+  margin-bottom: 1.4rem;
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+.piece__fmt { color: var(--accent); }
+.jdate { text-transform: none; letter-spacing: 0; }
+.jdate > span { font-family: var(--f-serif); font-style: italic; font-size: 1.0625rem; color: var(--ink-2); }
+.jdate__dow::after, .jdate__day::after { content: ","; }
+
+.piece__title {
+  font-size: var(--fs-title);
+  line-height: 1.02;
+  letter-spacing: -.026em;
+  text-wrap: balance;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+}
+.piece__title--long {            /* the template adds this to titles over ~60 characters */
+  font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -.018em;
+}
+.piece--journal .piece__title, .piece--reflection .piece__title { font-style: italic; }
+.piece--journal .piece__title { font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem); line-height: 1.05; }
+
+@media (min-width: 760px) {
+  .piece {
+    display: grid;
+    grid-template-columns: var(--margin-w) minmax(0, var(--measure));
+    column-gap: var(--rule-gap);
+  }
+  .piece--poem { grid-template-columns: var(--margin-w) minmax(0, 50rem); }
+  .piece__aside { grid-column: 1; }
+  .piece__main { grid-column: 2; min-width: 0; }
+  .piece__meta {
+    position: sticky; top: 2rem;
+    display: block;
+    text-align: right;
+    margin: 0;
+    padding-top: .9rem;
+  }
+  .piece--poem .piece__meta { position: static; }   /* the line numbers have the margin to themselves */
+  .piece__meta > * { display: block; }
+  .piece__fmt { margin-bottom: 1.1rem; }
+  .jdate { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: .3em; margin-bottom: 1.1rem; }
+  .jdate > span { font-size: 1.125rem; line-height: 1.3; }
+  .jdate__dow { order: 1; flex-basis: 100%; text-align: right; }
+  .jdate__mon { order: 3; }
+  .jdate__yr { order: 4; }
+  .jdate .jdate__day {
+    order: 2; flex-basis: 100%; text-align: right;
+    font-size: 4rem; line-height: .95;
+    font-style: italic;
+    color: var(--ink);
+    font-variant-numeric: lining-nums;
+    letter-spacing: -.02em;
+  }
+  .jdate__day::after, .jdate__dow::after { content: none; }
+  .piece__no { margin-top: .2rem; }
+}
+
+/* prose */
+.prose p { margin-bottom: 1.15em; text-wrap: pretty; }
+.prose .dropcap::first-letter {
+  float: left;
+  font-size: 4.35em;
+  line-height: .8;
+  padding: .08em .09em 0 0;
+  margin-top: .02em;
+  color: var(--accent);
+  font-weight: 500;
+}
+.prose h2 {
+  position: relative;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  line-height: 1.1;
+  letter-spacing: -.016em;
+  margin: 2.6em 0 .9em;
+  text-wrap: balance;
+}
+.prose h2 .mn { top: .55em; }
+.prose h3 {
+  font-style: italic;
+  font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem);
+  line-height: 1.2;
+  margin: 2em 0 .7em;
+  text-wrap: balance;
+}
+.prose blockquote {
+  margin: 1.9rem 0 2.1rem;
+  padding: 0;
+  font-style: italic;
+  font-size: clamp(1.4375rem, 1.15rem + 1.2vw, 1.875rem);
+  line-height: 1.32;
+  letter-spacing: -.008em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.prose blockquote p { margin: 0; }
+.hang { color: var(--accent); }
+@media (min-width: 760px) {
+  .hang { margin-left: -.45em; }
+}
+.prose .omit {
+  display: block;
+  width: 3.5rem; height: 1px;
+  margin: 2.6rem 0;
+  border: 0;
+  background: var(--thread);
+}
+.reflection-body { font-size: clamp(1.1875rem, 1.06rem + .55vw, 1.4375rem); line-height: 1.65; }
+.reflection-body p + p { text-indent: 1.6em; margin-top: 0; }
+.reflection-body p { margin-bottom: 0; }
+.journal-body {
+  --tail: 5.25em;
+  font-size: clamp(1.125rem, 1.05rem + .32vw, 1.25rem);
+}
+.journal-body p + p { text-indent: 1.6em; }   /* new paragraphs indent, so the writing stays on the rules */
+/* Breaks, quotes and headings are written at the same size and take whole ruled lines,
+   so every line after them still sits on a rule. */
+.journal-body .omit {             /* three blank lines; the middle rule turns to ochre thread for a stretch */
+  display: block;
+  height: calc(var(--lh) * 3em);
+  margin: 0;
+  border: 0;
+  background: linear-gradient(var(--thread), var(--thread)) no-repeat
+    0 calc((var(--lh) * 1.5 + var(--metric)) * 1em + var(--gap)) / 3.5rem 1px;
+}
+.journal-body blockquote { margin: 0 0 0 1.6em; font-style: italic; }
+.journal-body h2, .journal-body h3 { font-size: 1em; line-height: inherit; font-style: italic; }
+.journal-body h2 { color: var(--accent); }
+.journal-body h3 { color: var(--ink-2); }
+.journal-body * + :is(h2, h3) { margin-top: calc(var(--lh) * 1em); }   /* one blank line above */
+
+/* previous / next */
+.pn { margin-top: clamp(4rem, 3rem + 4vw, 6.5rem); }
+.pn__in { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pn a {
+  display: block;
+  padding: 1.35rem 0 1.5rem;
+  text-decoration: none;
+  position: relative;
+}
+.pn a + a::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: var(--hair);
+}
+.pn__k {
+  display: block;
+  font-family: var(--f-mono); font-size: var(--fs-mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: .35rem;
+  font-variant-numeric: lining-nums;
+}
+.pn__t {
+  display: block;
+  font-size: clamp(1.375rem, 1.15rem + .9vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -.012em;
+  color: var(--ink);
+  transition: color .3s ease;
+}
+.pn__t--journal, .pn__t--reflection { font-style: italic; }   /* same as their titles */
+.pn a:hover .pn__t { color: var(--accent); }
+@media (min-width: 760px) {
+  .pn__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pn a + a::before { top: 1.35rem; bottom: 1.5rem; left: 0; right: auto; width: 1px; height: auto; }
+  .pn a + a { text-align: right; padding-left: 2rem; }     /* a lone link (one piece) stays left */
+  .pn a:first-child { padding-right: 2rem; }
+}
+
+/* ---------- Motion: calm, and only if welcome ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Print: the page it imitates ---------- */
+@media print {
+  .masthead nav, .theme-toggle, .pn, .skip, .index__more { display: none !important; }
+  body { background: #fff; }
+}
